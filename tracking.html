@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tracking DO — SITTA UT</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .tracking-layout { display:grid; grid-template-columns:320px 1fr; gap:1.25rem; align-items:start; }
+    @media(max-width:900px){ .tracking-layout { grid-template-columns:1fr; } }
+    .do-item {
+      padding:.9rem 1rem; border-radius:var(--radius-sm);
+      border:1.5px solid var(--border); background:#fff;
+      cursor:pointer; margin-bottom:.6rem; transition:var(--transition);
+    }
+    .do-item:hover { border-color:var(--ut-hijau); background:#eaf1fb; }
+    .do-item.aktif { border-color:var(--ut-hijau); background:#eaf1fb; }
+    .do-num { font-family:var(--font-mono); font-weight:700; font-size:.85rem; color:var(--ut-hijau); }
+    .do-nama { font-weight:600; font-size:.9rem; }
+    .do-meta-sm { font-size:.75rem; color:var(--text-muted); margin-top:.2rem; }
+
+    .detail-box {
+      background:#fff; border-radius:var(--radius-md);
+      border:1px solid var(--border); padding:1.5rem;
+      box-shadow:var(--shadow-sm);
+    }
+    .info-grid { display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin-bottom:1.25rem; }
+    .info-field .lbl { font-size:.7rem; font-weight:700; color:var(--text-muted); text-transform:uppercase; margin-bottom:.2rem; }
+    .info-field .val { font-size:.92rem; font-weight:600; }
+
+    /* Progress steps */
+    .steps { display:flex; align-items:flex-start; margin:1.25rem 0; }
+    .step { flex:1; text-align:center; position:relative; }
+    .step::after {
+      content:''; position:absolute; top:15px; left:50%; width:100%; height:2px;
+      background:var(--border); z-index:0;
+    }
+    .step:last-child::after { display:none; }
+    .step-dot {
+      width:30px; height:30px; border-radius:50%;
+      background:var(--border); color:#fff; margin:0 auto 5px;
+      display:flex; align-items:center; justify-content:center;
+      font-size:.75rem; font-weight:700; position:relative; z-index:1;
+    }
+    .step.done .step-dot   { background:var(--ut-hijau); }
+    .step.active .step-dot { background:var(--ut-kuning); color:#1a1a1a; }
+    .step.done::after      { background:var(--ut-hijau); }
+    .step-lbl { font-size:.68rem; font-weight:600; color:var(--text-muted); }
+    .step.done .step-lbl   { color:var(--ut-hijau); }
+    .step.active .step-lbl { color:var(--text-primary); }
+
+    /* Paket detail */
+    .paket-info {
+      background:#f0f9f4; border-radius:var(--radius-sm);
+      padding:.85rem 1rem; margin:.75rem 0; font-size:.85rem;
+    }
+    .paket-info strong { color:var(--ut-hijau); display:block; margin-bottom:.35rem; }
+    .paket-info ul { list-style:none; }
+    .paket-info li::before { content:'📚 '; }
+
+    /* Modal */
+    .modal-overlay {
+      position:fixed; inset:0; background:rgba(0,0,0,.5);
+      z-index:1000; display:flex; align-items:center; justify-content:center; padding:1rem;
+    }
+    .modal-box {
+      background:#fff; border-radius:var(--radius-lg); padding:2rem;
+      width:90%; max-width:500px; box-shadow:var(--shadow-lg);
+      max-height:90vh; overflow-y:auto;
+    }
+    .modal-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:1.5rem; }
+    .modal-header h3 { font-size:1.1rem; font-weight:700; }
+    .modal-close { width:32px; height:32px; border-radius:50%; background:var(--bg-page); display:flex; align-items:center; justify-content:center; cursor:pointer; }
+    .modal-footer { margin-top:1.5rem; display:flex; gap:.75rem; justify-content:flex-end; }
+    .form-row-2 { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+    .invalid-msg { color:#C0392B; font-size:.75rem; margin-top:.25rem; display:none; }
+    .form-control.error + .invalid-msg { display:block; }
+    .kode-mono { font-family:var(--font-mono); font-size:.82rem; background:#fff3cd; color:#856404; padding:3px 8px; border-radius:4px; font-weight:700; }
+    .auto-field { background:var(--bg-page); font-family:var(--font-mono); font-weight:700; }
+    .harga-val { color:var(--ut-hijau); font-family:var(--font-mono); font-weight:700; }
+  </style>
+</head>
+<body>
+<div class="app-layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-logo">UT</div>
+      <div class="brand-text"><strong>SITTA UT</strong><span>Universitas Terbuka</span></div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-label">MENU UTAMA</div>
+      <a href="dashboard.html" class="nav-item"><span class="nav-icon">🏠</span><span class="nav-text">Dashboard</span></a>
+      <a href="stok.html" class="nav-item"><span class="nav-icon">📚</span><span class="nav-text">Stok Bahan Ajar</span></a>
+      <a href="tracking.html" class="nav-item active"><span class="nav-icon">🚚</span><span class="nav-text">Tracking DO</span></a>
+      <a href="#" class="nav-item"><span class="nav-icon">📊</span><span class="nav-text">Monitoring Progress DO</span></a>
+      <a href="#" class="nav-item"><span class="nav-icon">📋</span><span class="nav-text">Rekap Bahan Ajar</span></a>
+      <a href="#" class="nav-item"><span class="nav-icon">🕐</span><span class="nav-text">Histori Transaksi</span></a>
+    </nav>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main-content">
+    <header class="topbar">
+      <div class="topbar-left"><h2 class="page-title">🚚 Tracking Delivery Order</h2></div>
+      <div class="topbar-right"><div class="greeting-badge" id="greetingText">Selamat Datang</div></div>
+    </header>
+
+    <!-- VUE APP -->
+    <div id="app-tracking" class="page-content">
+
+      <!-- ALERT -->
+      <div v-if="alertMsg" :class="['badge', alertType === 'success' ? 'badge-success' : 'badge-danger']"
+        style="padding:.6rem 1rem; font-size:.85rem; margin-bottom:1rem; display:block; border-radius:var(--radius-sm)">
+        {{ alertMsg }}
+      </div>
+
+      <div class="tracking-layout">
+
+        <!-- PANEL KIRI: List DO -->
+        <div>
+          <div class="card" style="margin-bottom:1rem">
+            <div class="card-header"><h3>🔍 Cari DO</h3></div>
+            <div class="card-body" style="padding:1rem">
+              <!-- v-model two-way binding -->
+              <input v-model.trim="cariDO" class="form-control" placeholder="Nomor DO atau nama...">
+              <div style="font-size:.75rem; color:var(--text-muted); margin-top:.5rem">
+                {{ doTerfilter.length }} dari {{ daftarDO.length }} DO
+                <span v-if="watcherLog" style="color:#009954; margin-left:.5rem">🔄 {{ watcherLog }}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- v-for list DO -->
+          <div v-for="item in doTerfilter" :key="item.noDO"
+            :class="['do-item', { aktif: doAktif && doAktif.noDO === item.noDO }]"
+            @click="pilihDO(item)">
+            <div style="display:flex; justify-content:space-between; align-items:center">
+              <span class="do-num">{{ item.noDO }}</span>
+              <span :class="badgeStatus(item.status)" style="font-size:.72rem">{{ item.status }}</span>
+            </div>
+            <div class="do-nama">{{ item.nama }}</div>
+            <div class="do-meta-sm">NIM: {{ item.nim }} &nbsp;·&nbsp; {{ item.ekspedisiNama }}</div>
+          </div>
+
+          <div v-if="doTerfilter.length === 0" style="text-align:center; color:var(--text-muted); padding:1.5rem; font-size:.85rem">
+            Tidak ada DO ditemukan.
+          </div>
+
+          <button class="btn btn-primary" style="width:100%; margin-top:.75rem" @click="bukaModalTambah">
+            ➕ Tambah DO Baru
+          </button>
+        </div>
+
+        <!-- PANEL KANAN: Detail DO -->
+        <div>
+          <div v-if="doAktif" class="detail-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem">
+              <h3 style="font-size:1.1rem; font-weight:700">Detail Pengiriman</h3>
+              <span class="kode-mono">{{ doAktif.noDO }}</span>
+            </div>
+
+            <!-- Progress Steps -->
+            <div class="steps">
+              <div v-for="(step, i) in langkahStatus" :key="i" :class="['step', stepKelas(doAktif.status, i)]">
+                <div class="step-dot">{{ i + 1 }}</div>
+                <div class="step-lbl">{{ step }}</div>
+              </div>
+            </div>
+
+            <!-- Info grid -->
+            <div class="info-grid">
+              <div>
+                <div class="info-field" style="margin-bottom:.75rem">
+                  <div class="lbl">Nama</div>
+                  <div class="val">{{ doAktif.nama }}</div>
+                </div>
+                <div class="info-field" style="margin-bottom:.75rem">
+                  <div class="lbl">NIM</div>
+                  <div class="val" style="font-family:var(--font-mono)">{{ doAktif.nim }}</div>
+                </div>
+                <div class="info-field">
+                  <div class="lbl">Ekspedisi</div>
+                  <div class="val">{{ doAktif.ekspedisiNama }}</div>
+                </div>
+              </div>
+              <div>
+                <div class="info-field" style="margin-bottom:.75rem">
+                  <div class="lbl">Tanggal Kirim</div>
+                  <div class="val">{{ doAktif.tanggalKirim }}</div>
+                </div>
+                <div class="info-field" style="margin-bottom:.75rem">
+                  <div class="lbl">Total Harga</div>
+                  <div class="val harga-val">Rp {{ formatRupiah(doAktif.totalHarga) }}</div>
+                </div>
+                <div class="info-field">
+                  <div class="lbl">Status</div>
+                  <span :class="badgeStatus(doAktif.status)">{{ doAktif.status }}</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Isi Paket -->
+            <div v-if="isiPaketAktif.length" class="paket-info">
+              <strong>📦 Isi Paket: {{ doAktif.namaPaket }}</strong>
+              <ul>
+                <li v-for="mk in isiPaketAktif" :key="mk">{{ mk }} — {{ namaMK(mk) }}</li>
+              </ul>
+            </div>
+
+            <!-- Timeline perjalanan -->
+            <div style="margin-top:1.25rem">
+              <h4 style="font-size:.9rem; font-weight:700; margin-bottom:.85rem">📍 Riwayat Perjalanan</h4>
+              <div class="tracking-header" style="margin-bottom:.85rem; padding:.85rem 1.1rem">
+                <h4>{{ doAktif.nama }}</h4>
+                <p>{{ doAktif.nim }} &nbsp;·&nbsp; {{ doAktif.ekspedisiNama }}</p>
+              </div>
+              <div class="timeline">
+                <div v-for="(p, i) in doAktif.perjalanan" :key="i"
+                  :class="['timeline-item', i === doAktif.perjalanan.length-1 ? 'active' : 'done']">
+                  <div class="timeline-waktu">⏰ {{ p.waktu }}</div>
+                  <div class="timeline-keterangan">{{ p.keterangan }}</div>
+                </div>
+              </div>
+              <div v-if="!doAktif.perjalanan || doAktif.perjalanan.length === 0"
+                style="color:var(--text-muted); font-size:.85rem">Belum ada riwayat.</div>
+            </div>
+          </div>
+
+          <!-- Placeholder kalau belum pilih -->
+          <div v-else style="text-align:center; padding:3rem; color:var(--text-muted); background:#fff; border-radius:var(--radius-md); border:1px solid var(--border)">
+            <div style="font-size:2.5rem; margin-bottom:.75rem">👈</div>
+            <p>Pilih DO di kiri untuk lihat detail.</p>
+          </div>
+        </div>
+
+  
+
+     </div>  
+
+<!-- MODAL TAMBAH DO -->
+<div class="modal-overlay" v-if="showModal" @click.self="tutupModal" id="modal-do-root">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3>➕ Tambah Delivery Order Baru</h3>
+      <div class="modal-close" @click="tutupModal">✕</div>
+    </div>
+
+
+
+    <!-- Nomor DO auto-generate (v-bind:value, readonly) -->
+    <div class="form-group">
+      <label>Nomor DO (otomatis)</label>
+      <input :value="noDOBaru" class="form-control auto-field" readonly>
+    </div>
+
+    <div class="form-row-2">
+      <div class="form-group">
+        <label>NIM *</label>
+        <input v-model.trim="formBaru.nim" :class="['form-control', formError.nim ? 'error' : '']"
+          placeholder="123456789" @input="formError.nim=''">
+        <div class="invalid-msg" :style="formError.nim ? 'display:block':''">{{ formError.nim }}</div>
+      </div>
+      <div class="form-group">
+        <label>Nama Mahasiswa *</label>
+        <input v-model.trim="formBaru.nama" :class="['form-control', formError.nama ? 'error' : '']"
+          placeholder="Nama lengkap" @input="formError.nama=''">
+        <div class="invalid-msg" :style="formError.nama ? 'display:block':''">{{ formError.nama }}</div>
+      </div>
+    </div>
+
+    <div class="form-row-2">
+      <div class="form-group">
+        <label>Ekspedisi *</label>
+        <select v-model="formBaru.ekspedisi" :class="['form-control', formError.ekspedisi ? 'error' : '']">
+          <option value="">— Pilih —</option>
+          <option v-for="e in pengirimanList" :key="e.kode" :value="e.kode">{{ e.nama }}</option>
+        </select>
+        <div class="invalid-msg" :style="formError.ekspedisi ? 'display:block':''">{{ formError.ekspedisi }}</div>
+      </div>
+      <div class="form-group">
+        <label>Tanggal Kirim *</label>
+        <input v-model="formBaru.tanggalKirim" type="date"
+          :class="['form-control', formError.tanggalKirim ? 'error' : '']">
+        <div class="invalid-msg" :style="formError.tanggalKirim ? 'display:block':''">{{ formError.tanggalKirim }}</div>
+      </div>
+    </div>
+
+    <!-- Pilih Paket -->
+    <div class="form-group">
+      <label>Paket Bahan Ajar *</label>
+      <select v-model="formBaru.paket" :class="['form-control', formError.paket ? 'error' : '']">
+        <option value="">— Pilih Paket —</option>
+        <option v-for="p in paket" :key="p.kode" :value="p.kode">{{ p.kode }} — {{ p.nama }}</option>
+      </select>
+      <div class="invalid-msg" :style="formError.paket ? 'display:block':''">{{ formError.paket }}</div>
+    </div>
+
+    <!-- Detail isi paket (muncul setelah memilih) -->
+    <div v-if="formBaru.paket" class="paket-info">
+      <strong>📦 Isi paket yang dipilih:</strong>
+      <ul>
+        <li v-for="mk in detailPaketForm" :key="mk">{{ mk }} — {{ namaMK(mk) }}</li>
+      </ul>
+    </div>
+
+    <!-- Total harga (auto dari paket) -->
+    <div v-if="formBaru.paket" class="form-group">
+      <label>Total Harga (dari data paket)</label>
+      <input :value="'Rp ' + formatRupiah(hargaPaketForm)" class="form-control auto-field harga-val" readonly>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn btn-secondary" @click="tutupModal">Batal</button>
+      <button class="btn btn-primary" @click="simpanDO">💾 Simpan DO</button>
+    </div>
+  </div>
+</div>
+
+</div><!-- /app-tracking -->
+</main>
+</div><!-- /app-layout -->
+
+<!-- Vue 3 CDN -->
+ <!-- Vue 2 CDN -->
+<script src="https://cdn.jsdelivr.net/npm/vue@2/dist/vue.js"></script>
+<script src="js/dataBahanAjar.js"></script>
+<script src="js/tracking-app.js"></script>
+<script>
+  const g = document.getElementById("greetingText");
+  if (g) { const h = new Date().getHours(); g.innerText = h<11?"Selamat Pagi":h<15?"Selamat Siang":h<18?"Selamat Sore":"Selamat Malam"; }
+</script>
+</body>
+</html>

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SITTA UT — Tugas Praktik 2</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .hero-wrap {
+      display: flex; align-items: center; justify-content: center;
+      min-height: calc(100vh - 64px);
+    }
+    .hero-box {
+      background: #fff;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      padding: 3rem 2.5rem;
+      max-width: 540px; width: 100%;
+      text-align: center;
+      border: 1px solid var(--border);
+    }
+    .hero-logo {
+      width: 80px; height: 80px;
+      background: var(--ut-kuning);
+      border-radius: var(--radius-md);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.8rem; font-weight: 900; color: #1a1a1a;
+      margin: 0 auto 1.5rem;
+      box-shadow: var(--shadow-md);
+    }
+    .hero-box h1 { font-size: 1.8rem; font-weight: 800; margin-bottom: .4rem; }
+    .hero-box p { color: var(--text-muted); font-size: .9rem; margin-bottom: 2rem; }
+    .badge-vue {
+      display: inline-block;
+      background: #42b883;
+      color: white;
+      padding: .25rem .9rem;
+      border-radius: 50px;
+      font-size: .75rem;
+      font-weight: 700;
+      margin-bottom: 1.5rem;
+    }
+    .menu-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 1rem; margin-bottom: 1.5rem;
+    }
+    .menu-btn {
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: .75rem; padding: 1.75rem 1rem;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border);
+      background: var(--bg-page);
+      color: var(--text-primary);
+      font-weight: 700; font-size: .9rem;
+      text-decoration: none;
+      transition: var(--transition);
+    }
+    .menu-btn:hover {
+      border-color: var(--ut-hijau);
+      background: #eaf1fb;
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+    .menu-btn .icon { font-size: 2rem; }
+    .divider { border: none; border-top: 1px solid var(--border); margin: 1.5rem 0; }
+    .note { font-size: .75rem; color: var(--text-muted); }
+  </style>
+</head>
+<body>
+  <!-- TOPBAR -->
+  <header class="topbar" style="margin-left:0">
+    <div class="topbar-left">
+      <h2 class="page-title">SITTA UT </h2>
+    </div>
+    <div class="topbar-right">
+      <div class="greeting-badge" id="greetingText">Selamat Datang</div>
+    </div>
+  </header>
+
+  <div class="hero-wrap">
+    <div class="hero-box">
+      <div class="hero-logo">UT</div>
+      <h1>SITTA Universitas Terbuka</h1>
+      <p>Sistem Informasi Tiras dan Transaksi Bahan Ajar<br>Pilih halaman yang ingin dibuka:</p>
+
+      <div class="menu-grid">
+        <a href="stok.html" class="menu-btn">
+          <span class="icon">📚</span>
+          Stok Bahan Ajar
+        </a>
+        <a href="tracking.html" class="menu-btn">
+          <span class="icon">🚚</span>
+          Tracking DO
+        </a>
+      </div>
+
+      <hr class="divider">
+      <div class="note">
+        Tugas Praktik 2 — STSI4209 &nbsp;·&nbsp;
+      </div>
+    </div>
+  </div>
+
+  <script src="js/script.js"></script>
+  <script>
+    const greetingEl = document.getElementById("greetingText");
+    if (greetingEl) {
+      const h = new Date().getHours();
+      greetingEl.innerText = h < 11 ? "Selamat Pagi" : h < 15 ? "Selamat Siang" : h < 18 ? "Selamat Sore" : "Selamat Malam";
+    }
+  </script>
+</body>
+</html>
